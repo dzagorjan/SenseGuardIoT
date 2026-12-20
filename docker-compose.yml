@@ -1,0 +1,25 @@
+name: senseguard-iot
+
+services:
+
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: senseguard-mqtt
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:${MQTT_PORT:-1883}:1883"
+
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mosquitto_data:/mosquitto/data
+
+    networks:
+      - senseguard-network
+
+networks:
+  senseguard-network:
+    driver: bridge
+
+volumes:
+  mosquitto_data:
