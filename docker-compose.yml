@@ -38,9 +38,73 @@ services:
     networks:
       - senseguard-network
 
+  db:
+    image: postgres:16-alpine
+    container_name: senseguard-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - senseguard-network   
+
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+
+    container_name: senseguard-backend
+    restart: unless-stopped
+
+    depends_on:
+      db:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+
+    environment:
+      POSTGRES_HOST: ${POSTGRES_HOST:-db}
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+
+      MQTT_HOST: ${MQTT_HOST:-mosquitto}
+      MQTT_PORT: 1883
+      MQTT_TOPIC_PREFIX: ${MQTT_TOPIC_PREFIX:-senseguard}
+      MQTT_BACKEND_CLIENT_ID: ${MQTT_BACKEND_CLIENT_ID:-senseguard-backend}
+
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+
+    networks:
+      - senseguard-network
+
+
+
 networks:
   senseguard-network:
     driver: bridge
 
 volumes:
   mosquitto_data:
+  postgres_data:
