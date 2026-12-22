@@ -17,6 +17,27 @@ services:
     networks:
       - senseguard-network
 
+  simulator:
+    build:
+      context: ./simulator
+      dockerfile: Dockerfile
+
+    container_name: senseguard-simulator
+    restart: unless-stopped
+
+    depends_on:
+      - mosquitto
+
+    environment:
+      MQTT_HOST: ${MQTT_HOST:-mosquitto}
+      MQTT_PORT: 1883
+      MQTT_TOPIC_PREFIX: ${MQTT_TOPIC_PREFIX:-senseguard}
+      MQTT_CLIENT_ID: ${MQTT_CLIENT_ID:-senseguard-simulator}
+      SIMULATION_INTERVAL: ${SIMULATION_INTERVAL:-5}
+
+    networks:
+      - senseguard-network
+
 networks:
   senseguard-network:
     driver: bridge
