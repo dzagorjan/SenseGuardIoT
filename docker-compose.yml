@@ -64,8 +64,7 @@ services:
       start_period: 10s
 
     networks:
-      - senseguard-network   
-
+      - senseguard-network
 
   backend:
     build:
@@ -98,8 +97,6 @@ services:
 
     networks:
       - senseguard-network
-
-
 
 networks:
   senseguard-network:
