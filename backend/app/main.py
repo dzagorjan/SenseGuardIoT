@@ -14,6 +14,7 @@ from app.mqtt_service import start_mqtt, stop_mqtt
 from app.routes import router
 
 
+# Konfiguracija logova
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(message)s"
@@ -30,6 +31,7 @@ async def lifespan(app: FastAPI):
 
     try:
         yield
+
     finally:
         stop_mqtt()
 
@@ -38,7 +40,10 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
-    description="REST API za nadzor IoT uređaja i senzorskih podataka.",
+    description=(
+        "REST API za nadzor IoT uredaja "
+        "i senzorskih podataka."
+    ),
     lifespan=lifespan
 )
 
@@ -73,7 +78,9 @@ def health_check(db: Session = Depends(get_db)):
 
     except SQLAlchemyError:
 
-        logger.exception("Database health check failed.")
+        logger.exception(
+            "Database health check failed."
+        )
 
         raise HTTPException(
             status_code=503,

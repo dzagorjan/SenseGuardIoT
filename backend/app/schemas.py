@@ -8,7 +8,7 @@ from pydantic import (
 )
 
 
-# Model pojedinačnog senzorskog očitanja
+# Model pojedinacnog senzorskog ocitanja
 class SensorReading(BaseModel):
 
     sensor_type: Literal[
