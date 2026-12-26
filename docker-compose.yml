@@ -34,6 +34,8 @@ services:
       MQTT_TOPIC_PREFIX: ${MQTT_TOPIC_PREFIX:-senseguard}
       MQTT_CLIENT_ID: ${MQTT_CLIENT_ID:-senseguard-simulator}
       SIMULATION_INTERVAL: ${SIMULATION_INTERVAL:-5}
+      AUTO_ANOMALIES: ${AUTO_ANOMALIES:-true}
+      ANOMALY_PROBABILITY: ${ANOMALY_PROBABILITY:-0.05}
 
     networks:
       - senseguard-network

@@ -17,15 +17,24 @@ class Device:
         self.sensors = sensors
 
     def generate_data(self) -> dict:
+
+        readings = []
+
+        for sensor in self.sensors:
+
+            reading = sensor.get_reading()
+
+            if reading is not None:
+                readings.append(reading)
+
         return {
             "device_id": self.device_id,
             "device_name": self.name,
             "device_type": self.device_type,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "readings": [
-                sensor.get_reading()
-                for sensor in self.sensors
-            ]
+            "timestamp": datetime.now(
+                timezone.utc
+            ).isoformat(),
+            "readings": readings
         }
 
 
