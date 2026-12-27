@@ -11,10 +11,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.config import settings
 from app.database import get_db
 from app.mqtt_service import start_mqtt, stop_mqtt
+from app.alert_service import start_monitor, stop_monitor
 from app.routes import router
 
 
-# Konfiguracija logova
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s | %(levelname)s | %(message)s"
@@ -23,36 +23,36 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-# Upravljanje životnim ciklusom aplikacije
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
     start_mqtt()
+    start_monitor()
 
     try:
+
         yield
 
     finally:
+
+        stop_monitor()
         stop_mqtt()
 
 
-# Kreiranje FastAPI aplikacije
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description=(
-        "REST API za nadzor IoT uredaja "
-        "i senzorskih podataka."
+        "REST API za nadzor IoT uredaja, "
+        "senzorskih podataka i detekciju anomalija."
     ),
     lifespan=lifespan
 )
 
 
-# Registracija REST API endpointa
 app.include_router(router)
 
 
-# Osnovni endpoint
 @app.get("/", tags=["System"])
 def root():
 
@@ -63,7 +63,6 @@ def root():
     }
 
 
-# Provjera dostupnosti baze podataka
 @app.get("/health", tags=["System"])
 def health_check(db: Session = Depends(get_db)):
 
