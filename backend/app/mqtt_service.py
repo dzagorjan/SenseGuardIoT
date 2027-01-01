@@ -1,6 +1,7 @@
 import logging
 
 import paho.mqtt.client as mqtt
+from app.websocket_service import notify_update
 
 from app.config import settings
 from app.schemas import TelemetryData
@@ -54,6 +55,7 @@ def on_message(client, userdata, message):
 
         # Pohrana u PostgreSQL
         save_telemetry(data)
+        notify_update()
 
         logger.info(
             "Processed telemetry for %s (%s readings)",

@@ -5,6 +5,12 @@ import {
   onUnmounted
 } from 'vue'
 
+import {
+  startWebSocket,
+  stopWebSocket,
+  wsConnected
+} from '@/services/websocket'
+
 import { RouterView } from 'vue-router'
 
 import AppSidebar from '@/components/AppSidebar.vue'
@@ -22,6 +28,8 @@ onMounted(() => {
 
   system.checkHealth()
 
+  startWebSocket()
+
   healthTimer = setInterval(() => {
     system.checkHealth()
   }, 10000)
@@ -29,6 +37,8 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+  stopWebSocket()
+
   clearInterval(healthTimer)
 })
 </script>
@@ -83,6 +93,30 @@ onUnmounted(() => {
           sidebarOpen = !sidebarOpen
         "
       />
+
+        <div
+            class="flex items-center justify-end gap-2
+                    px-6 py-2 text-xs
+                    bg-sg-sidebar border-b border-sg-border"
+            :class="wsConnected
+                ? 'text-sg-success'
+                : 'text-sg-warning'"
+            >
+
+            <span
+                class="w-2 h-2 rounded-full"
+                :class="wsConnected
+                ? 'bg-sg-success animate-pulse'
+                : 'bg-sg-warning'"
+            ></span>
+
+            {{
+                wsConnected
+                ? 'WebSocket povezan'
+                : 'REST polling – rezervni način rada'
+            }}
+
+        </div>
 
       <main class="flex-1 p-4 sm:p-6">
 

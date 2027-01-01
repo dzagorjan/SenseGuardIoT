@@ -46,11 +46,6 @@ const management = [
     name: 'Simulacija',
     path: '/simulation',
     icon: FlaskConical
-  },
-  {
-    name: 'Postavke',
-    path: '/settings',
-    icon: Settings
   }
 ]
 </script>

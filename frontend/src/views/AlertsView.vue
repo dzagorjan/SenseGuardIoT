@@ -17,6 +17,10 @@ import {
   FilterX
 } from 'lucide-vue-next'
 
+import {
+  subscribeToUpdates
+} from '@/services/websocket'
+
 import StatCard from '@/components/StatCard.vue'
 import AlertTable from '@/components/AlertTable.vue'
 
@@ -42,6 +46,8 @@ const lastUpdated = ref(null)
 
 let refreshTimer = null
 let requestId = 0
+
+let unsubscribe = null
 
 const filters = reactive({
   device_id: '',
@@ -210,6 +216,14 @@ onMounted(() => {
   fetchDevices()
   fetchAlerts()
 
+  unsubscribe = subscribeToUpdates(() => {
+
+    if (!loading.value && resolvingId.value === null) {
+      fetchAlerts()
+    }
+
+  })
+
   refreshTimer = setInterval(() => {
 
     if (!loading.value && resolvingId.value === null) {
@@ -221,8 +235,13 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+
   clearInterval(refreshTimer)
+
+  unsubscribe?.()
+
   requestId++
+
 })
 </script>
 

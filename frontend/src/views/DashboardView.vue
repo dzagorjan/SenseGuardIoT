@@ -16,12 +16,21 @@ import {
   ArrowRight
 } from 'lucide-vue-next'
 
+import {
+  subscribeToUpdates,
+  wsConnected
+} from '@/services/websocket'
+
 import StatCard from '@/components/StatCard.vue'
 import { useMonitoringStore } from '@/stores/monitoring'
 
 const monitoring = useMonitoringStore()
 
 let refreshTimer = null
+
+let unsubscribe = null
+
+let healthRefreshTimer = null
 
 // KPI kartice
 const stats = computed(() => [
@@ -159,14 +168,38 @@ onMounted(() => {
 
   monitoring.fetchDashboard()
 
-  refreshTimer = setInterval(() => {
+  unsubscribe = subscribeToUpdates(() => {
     monitoring.fetchDashboard()
+  })
+
+  refreshTimer = setInterval(() => {
+
+    if (!wsConnected.value) {
+      monitoring.fetchDashboard()
+    }
+
   }, 5000)
+
+  // Rezervno osvjezavanje i tijekom aktivne veze
+  // zbog statusa uredaja i Missing Data anomalija
+
+  healthRefreshTimer = setInterval(() => {
+
+    if (wsConnected.value) {
+      monitoring.fetchDashboard()
+    }
+
+  }, 15000)
 
 })
 
 onUnmounted(() => {
+
   clearInterval(refreshTimer)
+  clearInterval(healthRefreshTimer)
+
+  unsubscribe?.()
+
 })
 </script>
 
@@ -210,7 +243,7 @@ onUnmounted(() => {
 
             {{ monitoring.error
               ? 'Osvježavanje neuspješno'
-              : 'Osvježavanje svakih 5 s' }}
+              : 'Osvježavanje podataka aktivno' }}
 
           </div>
 

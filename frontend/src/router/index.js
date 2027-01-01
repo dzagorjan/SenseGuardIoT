@@ -8,7 +8,6 @@ import DevicesView from '@/views/DevicesView.vue'
 import SensorsView from '@/views/SensorsView.vue'
 import AlertsView from '@/views/AlertsView.vue'
 import SimulationView from '@/views/SimulationView.vue'
-import SettingsView from '@/views/SettingsView.vue'
 
 const router = createRouter({
 
@@ -60,15 +59,6 @@ const router = createRouter({
       component: SimulationView,
       meta: {
         title: 'Simulacija'
-      }
-    },
-
-    {
-      path: '/settings',
-      name: 'settings',
-      component: SettingsView,
-      meta: {
-        title: 'Postavke'
       }
     },
 

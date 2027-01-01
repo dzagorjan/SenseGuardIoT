@@ -42,5 +42,9 @@ class Settings(BaseSettings):
             f"{self.mqtt_topic_prefix}/devices/+/telemetry"
         )
 
+    @property
+    def mqtt_command_topic(self) -> str:
+        return f"{self.mqtt_topic_prefix}/simulator/commands"
+
 
 settings = Settings()

@@ -17,6 +17,11 @@ import {
   ChartNoAxesCombined
 } from 'lucide-vue-next'
 
+import {
+  subscribeToUpdates,
+  wsConnected
+} from '@/services/websocket'
+
 import { useMonitoringStore } from '@/stores/monitoring'
 
 const monitoring = useMonitoringStore()
@@ -43,6 +48,10 @@ function openChart(sensor) {
 }
 
 let refreshTimer = null
+
+let unsubscribe = null
+
+let healthRefreshTimer = null
 
 const sensorConfig = {
   temperature: {
@@ -135,14 +144,38 @@ onMounted(() => {
 
   monitoring.fetchDashboard()
 
-  refreshTimer = setInterval(() => {
+  unsubscribe = subscribeToUpdates(() => {
     monitoring.fetchDashboard()
+  })
+
+  refreshTimer = setInterval(() => {
+
+    if (!wsConnected.value) {
+      monitoring.fetchDashboard()
+    }
+
   }, 5000)
+
+  // Rezervno osvjezavanje i tijekom aktivne veze
+  // zbog statusa uredaja i Missing Data anomalija
+
+  healthRefreshTimer = setInterval(() => {
+
+    if (wsConnected.value) {
+      monitoring.fetchDashboard()
+    }
+
+  }, 15000)
 
 })
 
 onUnmounted(() => {
+
   clearInterval(refreshTimer)
+  clearInterval(healthRefreshTimer)
+
+  unsubscribe?.()
+
 })
 </script>
 

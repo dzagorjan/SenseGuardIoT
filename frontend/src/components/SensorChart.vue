@@ -26,6 +26,11 @@ import {
   X
 } from 'lucide-vue-next'
 
+import {
+  subscribeToUpdates,
+  wsConnected
+} from '@/services/websocket'
+
 import { api } from '@/services/api'
 
 // Registracija Chart.js modula
@@ -61,6 +66,8 @@ const lastUpdated = ref(null)
 
 let refreshTimer = null
 let requestId = 0
+
+let unsubscribe = null
 
 const sensorConfig = {
   temperature: {
@@ -269,9 +276,17 @@ onMounted(() => {
 
   fetchReadings()
 
-  refreshTimer = setInterval(() => {
+  unsubscribe = subscribeToUpdates(() => {
 
     if (!loading.value) {
+      fetchReadings()
+    }
+
+  })
+
+  refreshTimer = setInterval(() => {
+
+    if (!wsConnected.value && !loading.value) {
       fetchReadings()
     }
 
@@ -282,6 +297,9 @@ onMounted(() => {
 onUnmounted(() => {
 
   clearInterval(refreshTimer)
+
+  unsubscribe?.()
+
   requestId++
 
 })

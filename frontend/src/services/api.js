@@ -87,5 +87,16 @@ export const api = {
         method: 'PATCH'
       }
     )
+  },
+ 
+  activateAnomaly(data) {
+    return request('/simulation/activate', {
+        method: 'POST',
+        headers: {
+        'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
   }
 }
+

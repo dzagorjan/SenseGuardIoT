@@ -14,6 +14,9 @@ from app.mqtt_service import start_mqtt, stop_mqtt
 from app.alert_service import start_monitor, stop_monitor
 from app.routes import router
 
+from app.websocket_service import router as websocket_router
+from app.simulation_service import router as simulation_router
+
 
 logging.basicConfig(
     level=logging.INFO,
@@ -51,6 +54,10 @@ app = FastAPI(
 
 
 app.include_router(router)
+
+app.include_router(websocket_router)
+
+app.include_router(simulation_router)
 
 
 @app.get("/", tags=["System"])
